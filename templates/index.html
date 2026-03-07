@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>CeliMap</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <!-- Links: Logo + App-Name -->
+    <div class="logo-row">
+      <img src="{{ url_for('static', filename='logo.png') }}" class="logo" alt="CeliMap Logo">
+      <span class="logo-text">CeliMap</span>
+    </div>
+
+    <!-- Rechts: Kurzbeschreibung -->
+    <div class="header-right">
+      <p class="app-subtitle">
+        Finde sichere glutenfreie Restaurants, Cafés und Bäckereien in deiner Nähe
+      </p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Karte (Folium HTML) -->
+  <section id="map-section">
+    <div id="map">
+      {{ map_html|safe }}
+    </div>
+  </section>
+
+  <aside id="sidebar">
+    <!-- Filter / Suche -->
+    <div class="control-group">
+      <h2>Sucheinstellungen</h2>
+
+      <form id="search-form" method="get" action="/">
+        <input type="hidden" id="search-lat" name="lat" value="{{ current_lat }}">
+        <input type="hidden" id="search-lon" name="lon" value="{{ current_lon }}">
+
+        <label for="radius-select">Suchradius</label>
+        <select id="radius-select" name="radius">
+          <option value="1"  {% if current_radius == 1 %}selected{% endif %}>1 km</option>
+          <option value="3"  {% if current_radius == 3 %}selected{% endif %}>3 km</option>
+          <option value="5"  {% if current_radius == 5 %}selected{% endif %}>5 km</option>
+          <option value="10" {% if current_radius == 10 %}selected{% endif %}>10 km</option>
+          <option value="30" {% if current_radius == 30 %}selected{% endif %}>30 km</option>
+        </select>
+
+        <label for="category-select">Kategorie</label>
+        <select id="category-select" name="category">
+          <option value="all" {% if current_category|lower == "all" %}selected{% endif %}>Alle</option>
+          <option value="Restaurant" {% if current_category|lower == "restaurant" %}selected{% endif %}>Restaurants</option>
+          <option value="Café" {% if current_category|lower == "café" %}selected{% endif %}>Cafes</option>
+          <option value="Bäckerei" {% if current_category|lower == "bäckerei" %}selected{% endif %}>Bäckereien</option>
+        </select>
+
+        <button id="btn-refresh" type="button">Standort aktualisieren</button>
+        <button type="submit">Filtern</button>
+
+        <p id="status-message">{{ status_message }}</p>
+        <input type="hidden" id="has-location-params" value="{{ '1' if has_location_params else '0' }}">
+      </form>
+
+      <!-- Routing-Status / Details -->
+      {% if route_status %}
+        <p class="route-status">{{ route_status }}</p>
+      {% endif %}
+
+      {% if route_distance_km is not none and route_duration_min is not none %}
+        <p class="route-summary">
+          Distanz {{ route_distance_km }} km<br>
+          Dauer {{ route_duration_min }} Minuten
+        </p>
+      {% endif %}
+
+      {% if route_steps and route_steps|length > 0 %}
+        <button id="nav-toggle" type="button" class="nav-toggle">Navigation anzeigen</button>
+
+        <div id="nav-steps" class="nav-steps" style="display: none;">
+          <h3>Navigation</h3>
+          <ol class="nav-list">
+            {% for s in route_steps %}
+              <li class="nav-item">
+                <div>{{ s.instruction }}</div>
+                <div class="nav-meta">{{ s.distance }} | {{ s.duration }}</div>
+              </li>
+            {% endfor %}
+          </ol>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Ergebnisse -->
+    <div class="results-group">
+      <h2>Ergebnisse</h2>
+
+      <ul id="results-list">
+        {% for p in places %}
+          <li class="result-item">
+            <div class="result-name">{{ p.name or "Unbenanntes Lokal" }}</div>
+            <div class="result-meta">
+              {{ p.category or "Kategorie unbekannt" }}
+              {% if p.address %} | {{ p.address }}{% endif %}
+              <br>
+              {% if p.distance_km is not none %}{{ p.distance_km }} km{% else %}Distanz unbekannt{% endif %}
+            </div>
+
+            <!-- Route zur ausgewählten Location -->
+            <form method="get" action="/" class="route-form">
+              <input type="hidden" name="lat" value="{{ current_lat }}">
+              <input type="hidden" name="lon" value="{{ current_lon }}">
+              <input type="hidden" name="radius" value="{{ current_radius }}">
+              <input type="hidden" name="category" value="{{ current_category }}">
+
+              <input type="hidden" name="show_route" value="1">
+              <input type="hidden" name="dest_lat" value="{{ p.lat }}">
+              <input type="hidden" name="dest_lon" value="{{ p.lon }}">
+              <input type="hidden" name="dest_name" value="{{ p.name }}">
+
+              <button type="submit">Route anzeigen</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Button (öffnet Modal) -->
+    <button id="open-add-modal" class="add-button floating-add" type="button">
+      + Neuen Eintrag erstellen
+    </button>
+
+    <!-- Modal -->
+    <div id="add-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Neuen Eintrag erstellen">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>Neuen Eintrag erstellen</h2>
+
+          <button id="close-add-modal" class="close-btn" type="button" aria-label="Formular schließen">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="new-place-form" method="post" action="/add">
+          <input type="hidden" id="device-lat" name="device_lat" value="">
+          <input type="hidden" id="device-lon" name="device_lon" value="">
+
+          <input type="hidden" name="redirect_lat" value="{{ current_lat }}">
+          <input type="hidden" name="redirect_lon" value="{{ current_lon }}">
+          <input type="hidden" name="redirect_radius" value="{{ current_radius }}">
+          <input type="hidden" name="redirect_category" value="{{ current_category }}">
+
+          <label for="place-name">Name</label>
+          <input id="place-name" name="name" type="text" required>
+
+          <label for="place-category">Kategorie</label>
+          <select id="place-category" name="category">
+            <option value="Restaurant">Restaurant</option>
+            <option value="Café">Café</option>
+            <option value="Bäckerei">Bäckerei</option>
+          </select>
+
+          <label>Koordinaten-Ermittlung</label>
+          <div class="radio-row">
+            <input id="mode-device" name="geocode_mode" type="radio" value="device" checked>
+            <label for="mode-device">Über meinen Standort</label>
+          </div>
+          <div class="radio-row">
+            <input id="mode-address" name="geocode_mode" type="radio" value="address">
+            <label for="mode-address">Über die Adresse</label>
+          </div>
+
+          <label for="place-address">Adresse</label>
+          <input id="place-address" name="address" type="text">
+
+          <label for="place-city">Stadt</label>
+          <input id="place-city" name="city" type="text">
+
+          <label for="place-notes">Notiz</label>
+          <textarea id="place-notes" name="notes" rows="3"></textarea>
+
+          <div class="checkbox-row">
+            <input id="place-strict" name="is_strict_gluten_free" type="checkbox">
+            <label for="place-strict">Strikt glutenfrei</label>
+          </div>
+
+          <label for="place-lat">Latitude (optional)</label>
+          <input id="place-lat" name="lat" type="number" step="any">
+
+          <label for="place-lon">Longitude (optional)</label>
+          <input id="place-lon" name="lon" type="number" step="any">
+
+          <button id="btn-submit" type="submit">Speichern</button>
+        </form>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,360 @@
+/* =========================
+   1) Base / Reset
+   ========================= */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: #becde39a;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #000000;
+}
+
+
+/* =========================
+   2) Header
+   ========================= */
+.app-header {
+  padding: 20px 24px;
+  border-bottom: none; /* Trennlinie entfernt */
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.logo-row {
+  display: flex;
+  gap: 10px;
+}
+
+.header-right {
+  margin-left: auto; /* Subtitle ganz rechts */
+}
+
+.logo {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.logo-text {
+  font-size: 30px;
+  font-weight: 800;
+  color: #01040a;
+}
+
+.app-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+  max-width: 420px;
+  text-align: right;
+}
+
+
+/* =========================
+   3) Layout
+   ========================= */
+main {
+  display: flex;
+  height: calc(100vh - 70px);
+  margin: 0;
+  padding: 0;
+}
+
+#map-section {
+  flex: 1;
+  padding: 8px;
+  display: flex;
+  border: none; /* Umrandung entfernt */
+}
+
+#map {
+  flex: 1;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+#sidebar {
+  flex: 1;
+  max-width: 420px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow-y: auto;
+  border-left: none; /* Trennlinie entfernt */
+}
+
+
+/* =========================
+   4) Cards / Gruppen
+   ========================= */
+.control-group,
+.results-group,
+.form-group {
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 0.75rem 0.9rem;
+  background: #fafafa;
+}
+
+.control-group h2,
+.results-group h2,
+.form-group h2 {
+  margin-top: 0;
+  font-size: 1rem;
+}
+
+
+/* =========================
+   5) Forms
+   ========================= */
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+}
+
+select,
+input,
+textarea {
+  width: 100%;
+  padding: 0.45rem 0.55rem;
+  margin-bottom: 0.6rem;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  font-size: 0.9rem;
+  background: #fff;
+}
+
+textarea {
+  resize: vertical;
+}
+
+
+/* =========================
+   6) Buttons (global)
+   ========================= */
+button {
+  display: inline-block;
+  width: 100%;
+  padding: 0.5rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid #5182ed;
+  background: #5182ed;
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+button:hover {
+  background: #5182ed; /* gleich lassen (keine Farbänderung beim Hover) */
+}
+
+/* Abstand zwischen Standort aktualisieren & Filtern */
+#search-form button + button {
+  margin-top: 6px;
+}
+
+
+/* =========================
+   7) Status / Ergebnisse
+   ========================= */
+#status-message {
+  font-size: 0.8rem;
+  color: #555;
+  margin-top: 0.5rem;
+  margin-bottom: 0;
+}
+
+#results-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+  max-height: 36vh;
+  overflow-y: auto;
+}
+
+.result-item {
+  padding: 0.4rem 0.2rem;
+  border-bottom: 1px solid #eee;
+  font-size: 0.9rem;
+}
+
+.result-item:last-child {
+  border-bottom: none;
+}
+
+.result-name {
+  font-weight: 600;
+}
+
+.result-meta {
+  font-size: 0.8rem;
+  color: #555;
+}
+
+
+/* =========================
+   8) Checkbox / Radio
+   ========================= */
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.checkbox-row input {
+  width: auto;
+  margin: 0;
+}
+
+.checkbox-row label {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.radio-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.radio-row input {
+  width: auto;
+  margin: 0;
+}
+
+.radio-row label {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+
+/* =========================
+   9) Routing / Navigation (aus dem HTML)
+   ========================= */
+.route-status {
+  margin-top: 10px;
+}
+
+.route-summary {
+  margin-top: 6px;
+}
+
+.nav-toggle {
+  margin-top: 12px;
+}
+
+.nav-steps {
+  margin-top: 12px;
+}
+
+.nav-list {
+  margin-top: 8px;
+  padding-left: 18px;
+}
+
+.nav-item {
+  margin-bottom: 8px;
+}
+
+.nav-meta {
+  font-size: 0.9em;
+  opacity: 0.8;
+}
+
+.route-form {
+  margin-top: 8px;
+}
+
+
+/* =========================
+   10) Modal
+   ========================= */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: none; /* standardmäßig zu */
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  position: relative; /* Referenz für das X */
+  background: #ffffff;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.close-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+
+  background: transparent;
+  border: none;
+  padding: 6px; /* Klickfläche */
+  cursor: pointer;
+
+  color: #9ca3af;
+  z-index: 10;
+}
+
+.close-btn:hover {
+  color: #000000;
+}
+
+
+/* =========================
+   11) Floating Add Button (nur dieser Button)
+   ========================= */
+.floating-add {
+  position: fixed;
+  bottom: 24px;
+  left: 115px; /* links unten */
+  z-index: 1001;
+
+  width: fit-content;
+  max-width: 90vw;
+}
+
+.add-button {
+  width: auto;            /* überschreibt global width: 100% */
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Nur Add-Button: eigener Hover */
+.add-button:hover {
+  background: #16a34a;
+  border-color: #16a34a;
+}
