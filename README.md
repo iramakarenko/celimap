@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # CeliMap
 
 CeliMap ist eine webbasierte Python-Anwendung zur Suche nach glutenfreien Restaurants, Cafés und Bäckereien in der näheren Umgebung.  
@@ -50,3 +51,6 @@ pip install -r requirements.txt
 
 #Anwendung starten 
 python app.py
+=======
+# celimap
+>>>>>>> 95d2277bca02b9c6e85d81726671a38dd811a3ab
